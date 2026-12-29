@@ -1,0 +1,32 @@
+{
+    "name": "versatecnologiaoficial/versa-bot-sdk",
+    "description": "SDK do Versa Bot para Laravel: disparo de templates, início de conversas e consultas pela API.",
+    "type": "library",
+    "license": "proprietary",
+    "require": {
+        "php": "^8.2",
+        "illuminate/console": "^11.0|^12.0",
+        "illuminate/http": "^11.0|^12.0",
+        "illuminate/support": "^11.0|^12.0"
+    },
+    "require-dev": {
+        "orchestra/testbench": "^9.0|^10.0",
+        "phpunit/phpunit": "^11.0"
+    },
+    "autoload": {
+        "psr-4": { "Versa\\VersaBot\\": "src/" }
+    },
+    "autoload-dev": {
+        "psr-4": { "Versa\\VersaBot\\Tests\\": "tests/" }
+    },
+    "scripts": {
+        "test": "phpunit"
+    },
+    "extra": {
+        "laravel": {
+            "providers": ["Versa\\VersaBot\\VersaBotServiceProvider"],
+            "aliases": { "VersaBot": "Versa\\VersaBot\\Facades\\VersaBot" }
+        }
+    },
+    "config": { "sort-packages": true }
+}
