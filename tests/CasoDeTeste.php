@@ -18,7 +18,28 @@ abstract class CasoDeTeste extends TestCase
     {
         parent::setUp();
         Http::preventStrayRequests();
-        Sleep::fake();
+        EsperaFalsa::$segundos = [];
+
+        if (class_exists(Sleep::class)) {
+            Sleep::fake();
+        }
+    }
+
+    /**
+     * Confere as esperas entre tentativas, pelo Sleep do Laravel ou, antes do 10.10, pelo sleep() substituído.
+     *
+     * @param  list<int>  $segundos
+     */
+    protected static function assertEsperas(array $segundos): void
+    {
+        if (! class_exists(Sleep::class)) {
+            self::assertSame($segundos, EsperaFalsa::$segundos);
+
+            return;
+        }
+
+        self::assertSame([], EsperaFalsa::$segundos);
+        Sleep::assertSequence(array_map(static fn (int $espera): Sleep => Sleep::for($espera)->seconds(), $segundos));
     }
 
     protected function getPackageProviders($app): array

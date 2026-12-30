@@ -70,7 +70,7 @@ final readonly class Transporte
                 if ($tentativa >= $this->configuracao->tentativas || ! self::passaLogo($falha, $espera)) {
                     throw $falha;
                 }
-                Sleep::for($espera)->seconds();
+                self::esperar($espera);
             }
         }
     }
@@ -134,5 +134,17 @@ final readonly class Transporte
     private static function semVazios(array $dados): array
     {
         return array_filter($dados, static fn (mixed $valor): bool => $valor !== null && $valor !== []);
+    }
+
+    /** O Sleep só existe a partir do Laravel 10.10. Onde existe, é ele que permite usar Sleep::fake() nos testes. */
+    private static function esperar(int $segundos): void
+    {
+        if (class_exists(Sleep::class)) {
+            Sleep::for($segundos)->seconds();
+
+            return;
+        }
+
+        sleep($segundos);
     }
 }

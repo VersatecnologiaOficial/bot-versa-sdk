@@ -12,6 +12,7 @@ use Versa\VersaBot\Facades\VersaBot;
 
 final class ConfiguracaoTest extends CasoDeTeste
 {
+    /** @dataProvider enderecosRuins */
     #[DataProvider('enderecosRuins')]
     public function test_recusa_endereco_ausente_ou_sem_https(string $url): void
     {

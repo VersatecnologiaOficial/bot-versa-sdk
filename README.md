@@ -2,7 +2,7 @@
 
 Dispare templates, inicie conversas e consulte resultados do Versa Bot sem montar requisição na mão.
 
-Requer PHP 8.2+ e Laravel 11 ou 12.
+Requer PHP 8.2+ e Laravel 9.21 ou mais novo (9, 10, 11 ou 12).
 
 ## Configurar
 

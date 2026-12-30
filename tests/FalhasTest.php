@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace Versa\VersaBot\Tests;
 
+use GuzzleHttp\Promise\PromiseInterface;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Sleep;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Versa\VersaBot\Excecoes\FalhaTemporaria;
 use Versa\VersaBot\Excecoes\RequisicaoRecusada;
@@ -24,14 +25,18 @@ final class FalhasTest extends CasoDeTeste
 
         $chaves = Http::recorded()->map(static fn (array $par): string => $par[0]->header('Idempotency-Key')[0]);
         self::assertSame(['k', 'k'], $chaves->all());
-        Sleep::assertSleptTimes(1);
+        self::assertEsperas([1]);
     }
 
     public function test_repete_quando_a_conexao_cai(): void
     {
-        Http::fake(['*' => Http::sequence()->pushFailedConnection()->push(self::ACEITO, 201)]);
+        $tentativas = 0;
+        Http::fake(function () use (&$tentativas): PromiseInterface {
+            return ++$tentativas === 1 ? throw new ConnectionException('caiu') : Http::response(self::ACEITO, 201);
+        });
 
         self::assertSame(1, $this->disparar()->id);
+        self::assertSame(2, $tentativas);
     }
 
     public function test_desiste_depois_do_limite_de_tentativas(): void
@@ -53,9 +58,10 @@ final class FalhasTest extends CasoDeTeste
         self::assertInstanceOf(FalhaTemporaria::class, $falha);
         self::assertSame(40, $falha->esperarSegundos);
         Http::assertSentCount(1);
-        Sleep::assertNeverSlept();
+        self::assertEsperas([]);
     }
 
+    /** @dataProvider respostasDefinitivas */
     #[DataProvider('respostasDefinitivas')]
     public function test_recusa_definitiva_nao_e_repetida(int $status, string $codigo): void
     {
@@ -81,6 +87,7 @@ final class FalhasTest extends CasoDeTeste
         ];
     }
 
+    /** @dataProvider situacoesDemoradas */
     #[DataProvider('situacoesDemoradas')]
     public function test_situacao_demorada_vai_direto_para_a_fila(int $status, string $codigo): void
     {
